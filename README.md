@@ -5,7 +5,7 @@ A free YouTube music player for Chrome. Search songs, build a queue, turn on end
 Made by **Knowhow (kn)**
 - 🌐 [g.dev/knowhow](https://g.dev/knowhow)
 - 🌐 [kn0whow.netlify.app](https://kn0whow.netlify.app/)
-- 💻 [github.com/SoundDrout12](https://github.com/SoundDrout12)
+- 💻 [[github.com/KnowhowOrg](https://github.com/KnowhowOrg)]
 
 ---
 
