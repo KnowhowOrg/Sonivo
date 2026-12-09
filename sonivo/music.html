@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="description" content="sonivo. Music should be free.">
+<meta property="og:site_name" content="sonivo"><meta property="og:type" content="website"><meta property="og:title" content="sonivo · Music should be free"><meta property="og:description" content="Play YouTube, Spotify and SoundCloud in one free player with synced lyrics, playlists and 10 visual styles."><meta property="og:url" content="https://sonivos.netlify.app/"><meta property="og:image" content="https://sonivos.netlify.app/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="sonivo · Music should be free"><meta name="twitter:description" content="Play YouTube, Spotify and SoundCloud in one free player with synced lyrics, playlists and 10 visual styles."><meta name="twitter:image" content="https://sonivos.netlify.app/og.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d0b14"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png"><title>sonivo</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--h:268;--a:hsl(var(--h) 90% 68%);--a2:hsl(calc(var(--h) + 40) 90% 66%);--fg:#f3eefc;--mut:#a69fb8;--glass:rgba(255,255,255,.07)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}body{height:100dvh}
+body{font-family:'Bricolage Grotesque',system-ui,sans-serif;background:#0d0b14;color:var(--fg);overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+[hidden]{display:none!important}
+/* background */
+#bg{position:fixed;inset:0;z-index:-1;overflow:hidden;transition:background 1s}
+#bg i{position:absolute;width:55vmax;height:55vmax;border-radius:50%;filter:blur(90px);opacity:.38;transition:background 1.5s;animation:drift 22s ease-in-out infinite alternate}
+#bg i:nth-child(1){background:hsl(var(--h) 80% 45%);left:-15vmax;top:-15vmax}
+#bg i:nth-child(2){background:hsl(calc(var(--h) + 60) 80% 40%);right:-20vmax;bottom:-20vmax;animation-duration:28s}
+#bg i:nth-child(3){background:hsl(calc(var(--h) - 50) 75% 35%);left:30vw;top:40vh;animation-duration:34s}
+#bgart{position:absolute;inset:-10%;background-size:cover;background-position:center;filter:blur(70px) saturate(1.6);opacity:.28;transition:background-image .8s}
+@keyframes drift{to{transform:translate(12vw,8vh) scale(1.2)}}
+/* login */
+#login{height:100%;display:grid;place-items:center;text-align:center;padding:24px}
+#login h1{font-size:clamp(44px,9vw,92px);font-weight:800;letter-spacing:-.04em;line-height:.95}
+#login p{color:var(--mut);margin:16px auto 28px;max-width:34ch}
+#gbtn{display:flex;justify-content:center;min-height:44px}
+#setup{max-width:46ch;margin:18px auto 0;font-size:14px;color:var(--mut);background:var(--glass);padding:14px 16px;border-radius:14px;text-align:left}
+#setup button{margin-top:10px;background:var(--a);color:#14101f;padding:8px 16px;border-radius:99px;font-weight:600}
+/* app */
+#app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto}
+header{display:flex;align-items:center;gap:12px;padding:14px 22px}
+header b{font-weight:800;font-size:20px;letter-spacing:-.03em;margin-right:auto}
+header img{width:30px;height:30px;border-radius:50%}
+.chip{background:var(--glass);padding:7px 14px;border-radius:99px;font-size:14px;transition:background .2s}
+.chip:hover{background:rgba(255,255,255,.14)}
+main{display:grid;grid-template-columns:minmax(300px,42%) 1fr;gap:4vw;padding:0 4vw;min-height:0;align-items:stretch;grid-template-rows:minmax(0,1fr)}
+.left{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;min-width:0}
+.media{position:relative;width:min(100%,46vh);aspect-ratio:1;transition:width .6s,aspect-ratio .6s;border-radius:50%}
+.media.video{position:fixed;inset:0;width:100%;height:100%;max-width:none;aspect-ratio:auto;border-radius:0;z-index:8;background:#000;animation:vin .3s ease-out}
+@keyframes vin{from{opacity:0}}
+#vclose{display:none;position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;z-index:3;width:48px;height:48px;border-radius:50%;background:rgba(0,0,0,.6);backdrop-filter:blur(10px);color:#fff;font-size:20px}
+#vclose:hover{background:rgba(0,0,0,.85)}
+#vcap{display:none;position:absolute;left:6%;right:6%;bottom:calc(72px + env(safe-area-inset-bottom));z-index:2;text-align:center;font-weight:800;font-size:clamp(20px,3.2vw,40px);letter-spacing:-.02em;line-height:1.15;color:#fff;text-shadow:0 2px 18px #000,0 0 3px #000;pointer-events:none}
+.media.video #vclose,.media.video #vcap{display:block}
+.vinyl{position:absolute;inset:0;border-radius:50%;background:#000 center/cover;box-shadow:0 0 0 10px #15111f,0 0 0 11px #ffffff22,0 30px 80px hsl(var(--h) 90% 40% / .5);animation:spin 14s linear infinite;animation-play-state:paused;transition:opacity .4s}
+.vinyl::after{content:"";position:absolute;inset:40%;border-radius:50%;background:#0d0b14;box-shadow:0 0 0 4px #ffffff18}
+.vinyl::before{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-radial-gradient(#0000 0 3px,#0003 3px 4px)}
+.playing .vinyl{animation-play-state:running}
+.media.video .vinyl{opacity:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+.pl{position:absolute;inset:0;opacity:0;pointer-events:none;border-radius:inherit;overflow:hidden}
+.pl iframe{width:100%;height:100%;border:0}
+.pl.vis{opacity:1;pointer-events:auto}
+#w-sp{display:none;width:min(100%,420px);height:80px;border-radius:12px;overflow:hidden}#w-sp.vis{display:block}
+.eq{display:flex;gap:3px;height:34px;align-items:flex-end}
+.eq span{width:4px;height:4px;border-radius:2px;background:var(--a);transition:height .3s}
+.playing .eq span{animation:bar .9s ease-in-out infinite alternate}
+.eq span:nth-child(2){animation-delay:-.3s}.eq span:nth-child(3){animation-delay:-.6s}.eq span:nth-child(4){animation-delay:-.15s}.eq span:nth-child(5){animation-delay:-.45s}.eq span:nth-child(6){animation-delay:-.75s}
+@keyframes bar{from{height:4px}to{height:34px}}
+.meta{text-align:center;max-width:100%}
+#ttl{font-size:clamp(22px,3vw,34px);font-weight:800;letter-spacing:-.03em;line-height:1.1}
+#art{color:var(--mut);margin-top:4px}
+.right{display:flex;flex-direction:column;min-height:0;min-width:0}
+.lhead{display:flex;gap:8px;align-items:center;margin-bottom:6px;flex-wrap:wrap;font-size:13px;color:var(--mut)}
+.lhead form{margin-left:auto;display:flex;gap:6px}
+.lhead input{background:var(--glass);border:0;border-radius:99px;padding:6px 12px;width:150px}
+#lyr{position:relative;flex:1;overflow-y:auto;padding:34dvh 0;scrollbar-width:none;mask-image:linear-gradient(#0000,#000 18%,#000 82%,#0000)}
+#lyr::-webkit-scrollbar{display:none}
+.ln{font-size:calc(clamp(24px,3.4vw,46px)*var(--fs,1));font-weight:800;letter-spacing:-.025em;line-height:1.15;padding:7px 0;cursor:pointer;transform-origin:left center;transform:scale(.9);opacity:calc(.8 - var(--d,5)*.14);filter:blur(calc(var(--d,5)*.8px));color:var(--mut);transition:transform .6s cubic-bezier(.2,.9,.2,1),opacity .5s,filter .5s,color .4s}
+.ln.past{opacity:calc(.45 - var(--d,5)*.07)}
+.ln.on{transform:scale(1);opacity:1;color:transparent;background:linear-gradient(90deg,#fff var(--f,0%),rgba(255,255,255,.38) var(--f,0%));-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 0 16px var(--a))}
+.plain{white-space:pre-wrap;font-size:20px;line-height:1.6;color:#e6e0f2}
+.empty{color:var(--mut);font-size:20px}
+/* controls */
+footer{padding:10px 4vw 20px;display:grid;gap:8px}
+.bar{display:flex;align-items:center;gap:12px;font-variant-numeric:tabular-nums;font-size:13px;color:var(--mut)}
+input[type=range]{flex:1;-webkit-appearance:none;appearance:none;height:5px;border-radius:3px;background:linear-gradient(90deg,var(--a) var(--p,0%),rgba(255,255,255,.15) var(--p,0%));cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 0 12px var(--a)}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:50%;background:#fff}
+.btns{display:flex;justify-content:center;align-items:center;gap:14px}
+.btns button{width:44px;height:44px;border-radius:50%;font-size:18px;transition:transform .15s,background .2s}
+.btns button:hover{background:var(--glass);transform:scale(1.1)}
+.btns button:active{transform:scale(.92)}
+#pp{width:60px;height:60px;background:var(--a);color:#14101f;font-size:22px}
+#pp:hover{background:var(--a);filter:brightness(1.1)}
+/* queue drawer */
+#drawer{position:fixed;top:0;right:0;bottom:0;width:min(400px,100%);background:rgba(18,14,28,.92);backdrop-filter:blur(24px);padding:20px;transform:translateX(105%);transition:transform .45s cubic-bezier(.2,.9,.2,1);display:flex;flex-direction:column;gap:12px;z-index:5}
+#drawer.open{transform:none}
+#drawer form{display:flex;gap:8px}
+#drawer input{flex:1;background:var(--glass);border:0;border-radius:12px;padding:11px 14px;min-width:0}
+#drawer .go{background:var(--a);color:#14101f;border-radius:12px;padding:0 16px;font-weight:600}
+.hint{font-size:13px;color:var(--mut)}
+#q{overflow:auto;flex:1;display:grid;gap:6px;align-content:start}
+.it{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;padding:8px;border-radius:12px;cursor:pointer;text-align:left}
+.it:hover{background:var(--glass)}
+.it.cur{background:var(--glass);box-shadow:inset 3px 0 var(--a)}
+.it img{width:44px;height:44px;border-radius:8px;object-fit:cover;background:#222}
+.it div{min-width:0}.it b,.it small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it small{color:var(--mut)}
+#toast{position:fixed;bottom:110px;left:50%;transform:translate(-50%,20px);background:#fff;color:#14101f;padding:10px 18px;border-radius:99px;opacity:0;transition:.3s;pointer-events:none;z-index:9}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#fx{position:absolute;inset:0;width:100%;height:100%}
+.media::before,.media::after{content:"";position:absolute;inset:-4%;border-radius:50%;border:2px solid var(--a);opacity:0;pointer-events:none}
+.playing .media:not(.video)::before{animation:ring 2.6s ease-out infinite}
+.playing .media:not(.video)::after{animation:ring 2.6s ease-out 1.3s infinite}
+@keyframes ring{from{transform:scale(.95);opacity:.55}to{transform:scale(1.3);opacity:0}}
+.swap{animation:swap .7s cubic-bezier(.2,.9,.2,1)}
+@keyframes swap{from{opacity:0;transform:translateY(16px) scale(.95)}}
+#pp{box-shadow:0 0 0 0 var(--a)}.playing #pp{animation:glow 2s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 28px 6px hsl(var(--h) 90% 68% / .45)}}
+.ab{display:flex}.ab button{width:32px;height:32px;border-radius:50%}.ab button:hover{background:var(--glass)}
+.it.drag{opacity:.4}#res{display:grid;gap:6px;max-height:34%;overflow:auto;align-content:start}
+#shuf,#rep{opacity:.55}.btns button.act{opacity:1;background:var(--glass);box-shadow:inset 0 0 0 2px var(--a)}
+#scrim{position:fixed;inset:0;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .4s;z-index:4}
+#scrim.on{opacity:1;pointer-events:auto}
+.dh{display:flex;justify-content:space-between;align-items:center;font-size:20px;font-weight:800}
+.dh button{width:42px;height:42px;border-radius:50%;background:var(--glass)}
+#drawer{padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+@media(max-width:820px){
+ header{padding:calc(8px + env(safe-area-inset-top)) 14px 4px;gap:8px}
+ header b{font-size:18px}#qbtn,.nm{display:none}
+ main{display:block;position:relative;padding:0;overflow:hidden}
+ main>.left,main>.right{position:absolute;inset:0 16px;transition:transform .5s cubic-bezier(.2,.9,.2,1),opacity .4s}
+ body[data-tab=player] main>.right{transform:translateX(35%);opacity:0;pointer-events:none}
+ body[data-tab=lyrics] main>.left{transform:translateX(-35%);opacity:0;pointer-events:none}
+ .left{gap:12px}.media{width:min(76vw,40dvh)}
+ #ttl{font-size:24px}.peek{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+ .eq{height:26px}
+ .ln{font-size:calc(clamp(22px,6.4vw,34px)*var(--fs,1))}#lyr{padding:22dvh 0}
+ .lhead{flex-wrap:wrap;gap:6px;padding-top:4px}.lhead #lsrc{flex:1 1 100%}.lhead .chip{padding:6px 10px;font-size:13px}
+ .lhead form{order:-1;flex:1 1 100%;margin-left:0}.lhead input{flex:1;width:auto;min-width:0;padding:10px 14px}.lhead form .chip{padding:9px 14px}
+ footer{padding:4px 18px calc(40px + env(safe-area-inset-bottom))}body #drawer{padding-bottom:calc(52px + env(safe-area-inset-bottom))}
+ .btns{gap:6px}.btns button{width:48px;height:48px}#pp{width:64px;height:64px}
+ input{font-size:16px}input[type=range]::-webkit-slider-thumb{width:20px;height:20px}
+ #app{grid-template-rows:auto auto minmax(0,1fr) auto}header{order:-2}#tabs{order:-1}
+ #tabs{display:flex;position:relative;margin:2px 14px 8px;background:var(--glass);border-radius:99px;padding:4px;backdrop-filter:blur(14px)}
+ #tabs button{flex:1;height:42px;border-radius:99px;z-index:1;font-size:14px;font-weight:600;color:var(--mut);transition:color .3s}
+ #tabs button.on{color:#14101f}
+ #tabs i{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/3);border-radius:99px;background:var(--a);transform:translateX(calc(var(--ti,0)*100%));transition:transform .5s cubic-bezier(.2,.9,.2,1),background 1s}
+ #drawer{top:auto;left:0;right:0;bottom:0;width:100%;height:84dvh;border-radius:26px 26px 0 0;transform:translateY(105%)}
+ #drawer.open{transform:none}.dh{position:relative;padding-top:8px}
+ .dh::before{content:"";position:absolute;top:-8px;left:50%;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:#ffffff40}
+}
+@media(max-width:820px) and (max-height:520px){.media{width:min(34vw,50dvh)}.eq,.peek{display:none}#tabs button{height:34px}#lyr{padding:24dvh 0}}
+.credit{font-size:13px;color:var(--mut);text-align:center}.credit a{color:var(--fg)}
+#login .credit{margin-top:28px}
+.left{position:relative}.left>*{position:relative;z-index:1}
+#viz{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.media:not(.c-vinyl)::before,.media:not(.c-vinyl)::after{display:none}
+.media:not(.c-vinyl) .vinyl::before,.media:not(.c-vinyl) .vinyl::after{display:none}
+.media:not(.c-vinyl) .vinyl{box-shadow:0 24px 70px hsl(var(--h) 90% 40% / .55),0 0 0 3px #ffffff22}
+.c-card .vinyl{border-radius:18px;animation:sway 7s ease-in-out infinite alternate;animation-play-state:paused}
+.c-tilt .vinyl{border-radius:18px;animation:none;transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .2s}
+@keyframes sway{from{transform:perspective(900px) rotateY(-18deg) rotateX(5deg)}to{transform:perspective(900px) rotateY(18deg) rotateX(-5deg)}}
+#sbtn{font-size:13px}
+*{-webkit-tap-highlight-color:transparent}button,input[type=range]{touch-action:manipulation}
+button{position:relative;overflow:hidden}
+.rip{position:absolute;border-radius:50%;background:currentColor;opacity:.28;transform:scale(0);animation:rip .6s ease-out forwards;pointer-events:none}
+@keyframes rip{to{transform:scale(1);opacity:0}}
+.heart{position:fixed;z-index:20;pointer-events:none;animation:hf 1.1s ease-out forwards}
+@keyframes hf{from{transform:translate(-50%,-50%) scale(.4);opacity:1}to{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) rotate(var(--r)) scale(1.2);opacity:0}}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.tools{display:flex;gap:8px;flex-wrap:wrap}
+#like.liked{color:var(--a)}#like.liked{animation:pop .5s}@keyframes pop{40%{transform:scale(1.35)}}
+.peek{margin-top:10px;font-weight:600;font-size:17px;line-height:1.3;min-height:1.3em}
+.peek.pk{animation:pk .5s cubic-bezier(.2,.9,.2,1)}@keyframes pk{from{opacity:0;transform:translateY(10px);filter:blur(6px)}}
+@media(min-width:821px){#tabs,.peek{display:none}}
+body.fx0 *{animation:none!important;transition:none!important}
+#sdr{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);background:rgba(18,14,28,.94);backdrop-filter:blur(24px);padding:20px;transform:translateX(105%);transition:transform .45s cubic-bezier(.2,.9,.2,1);display:flex;flex-direction:column;gap:12px;z-index:6}
+#sdr.open{transform:none}
+#sdr form{display:flex;gap:8px}
+#sdr input{flex:1;background:var(--glass);border:0;border-radius:12px;padding:11px 14px;min-width:0;-webkit-appearance:none;appearance:none}
+#sdr .go{background:var(--a);color:#14101f;border-radius:12px;padding:0 16px;font-weight:600}
+#sres{overflow:auto;flex:1;display:grid;gap:6px;align-content:start}
+.it.sr{grid-template-columns:76px 1fr auto}
+.it.sr img{width:76px;height:52px}
+.it.sr b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sr .ab button{width:36px;height:36px;font-size:16px}
+.sr .ab button[data-a=play]{background:var(--a);color:#14101f}
+.credit.agree{margin-top:14px}#login .credit.agree{margin-top:14px}
+@media(max-width:820px){#sdr{top:auto;left:0;right:0;bottom:0;width:100%;height:88dvh;border-radius:26px 26px 0 0;transform:translateY(105%);padding-bottom:calc(20px + env(safe-area-inset-bottom))}#sdr.open{transform:none}#sdr .dh{position:relative;padding-top:8px}#sdr .dh::before{content:"";position:absolute;top:-8px;left:50%;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:#ffffff40}}
+#nl{display:grid;justify-items:center;text-align:center;gap:10px;align-content:center;min-height:100%;padding:10px}
+#lyr:has(#nl){padding:4dvh 0}
+.nlc{position:relative;width:clamp(140px,22vmin,230px);aspect-ratio:1;margin-bottom:14px}
+.nlc i{position:absolute;inset:0;border-radius:50%;border:2px solid hsl(var(--h) 90% 68% / .5);animation:nlr 3s linear infinite;animation-play-state:var(--ps,running)}
+.nlc i:nth-child(2){animation-delay:-1s}.nlc i:nth-child(3){animation-delay:-2s}
+@keyframes nlr{from{transform:scale(1);opacity:.7}to{transform:scale(1.9);opacity:0}}
+.nla{position:absolute;inset:0;border-radius:50%;background:hsl(var(--h) 50% 30%) center/cover;box-shadow:0 0 calc(30px + var(--bt,0)*50px) hsl(var(--h) 90% 60% / .55);transform:scale(calc(1 + var(--bt,0)*.06));animation:spin 14s linear infinite;animation-play-state:var(--ps,running)}
+.nlt{font-size:clamp(22px,3vw,38px);font-weight:800;letter-spacing:-.02em;line-height:1.1}.nls{color:var(--mut);font-size:18px}
+#nl p{color:var(--mut);max-width:34ch;margin:6px 0}
+.nlb{display:flex;gap:4px;align-items:flex-end;height:38px;margin:4px 0 10px}.nlb span{width:5px;border-radius:3px;background:hsl(var(--h) 90% 68%);animation:bar .7s ease-in-out infinite alternate;animation-play-state:var(--ps,running)}
+body.party{background:#000}
+body.party #bg i{opacity:calc(.1 + var(--bt,0)*.3)}
+body.party::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse at 50% 40%,transparent 35%,rgba(0,0,0,.6))}
+#pty{background:#171226;color:#f3eefc;border:0;border-radius:22px;padding:22px;width:min(440px,92vw)}#pty::backdrop{background:#000b;backdrop-filter:blur(6px)}#pty p{margin:10px 0;line-height:1.5}
+.slg{font-size:13px;color:var(--a);font-weight:600;letter-spacing:.02em;margin-left:8px}
+#login .slg{display:block;font-size:clamp(16px,2.4vw,22px);margin:6px 0 0}
+#bg i{opacity:calc(.34 + var(--bt,0)*.16)}
+#pld{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);background:rgba(18,14,28,.94);backdrop-filter:blur(24px);padding:20px;transform:translateX(105%);transition:transform .45s cubic-bezier(.2,.9,.2,1);display:flex;flex-direction:column;gap:12px;z-index:6}
+#pld.open{transform:none}
+#pbody{overflow:auto;flex:1;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-content:start}#pld{overflow:hidden}#pbody .it{min-width:0}
+#pbody .pf{display:flex;gap:8px}#pbody .pf input{flex:1;background:var(--glass);border:0;border-radius:12px;padding:11px 14px;min-width:0}#pbody .go{background:var(--a);color:#14101f;border-radius:12px;padding:0 16px;font-weight:600}
+.pc{width:44px;height:44px;border-radius:10px;background:var(--glass) center/cover;display:grid;place-items:center;font-size:18px}
+.pt{display:flex;gap:6px;flex-wrap:wrap}
+#lt{background:#171226;color:#f3eefc;border:0;border-radius:22px;padding:22px;width:min(440px,92vw)}#lt::backdrop{background:#000b;backdrop-filter:blur(6px)}#lt p{margin:10px 0;line-height:1.5}
+.ltf{display:flex;gap:8px;margin-top:12px}.ltf input{flex:1;min-width:0;background:rgba(255,255,255,.07);border:0;border-radius:12px;padding:11px 14px;text-transform:uppercase}.ltf .go{background:var(--a);color:#14101f;border-radius:12px;padding:0 18px;font-weight:600}
+#art{cursor:pointer}#art:hover{text-decoration:underline dotted}
+#tl{background:#171226;color:#f3eefc;border:0;border-radius:22px;padding:22px;width:min(480px,92vw);max-height:88vh;overflow:auto}#tl::backdrop{background:#000b;backdrop-filter:blur(6px)}.tls{margin:14px 0;padding-top:12px;border-top:1px solid rgba(255,255,255,.1)}.tls:first-of-type{border:0;padding:0}.tlr{display:flex;gap:10px;align-items:center}.tlr input{flex:1;accent-color:var(--a)}#tl .tools{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}#tl a{color:var(--a)}#tlb.on{color:var(--a)}
+#pdlg{background:#171226;color:#f3eefc;border:0;border-radius:22px;padding:20px;width:min(420px,92vw)}#pdlg::backdrop{background:#000a;backdrop-filter:blur(6px)}#pdl{display:grid;gap:8px;margin:12px 0;max-height:50vh;overflow:auto}
+@media(max-width:820px){#mini{display:none!important}header{flex-wrap:wrap;gap:6px}header .chip{padding:6px 10px;font-size:13px}#pbody{min-width:0}}
+.tv :focus-visible{outline:4px solid var(--a);outline-offset:3px}.tv .chip{font-size:18px;padding:11px 20px}
+@media(max-width:820px){#pld{top:auto;left:0;right:0;bottom:0;width:100%;height:88dvh;border-radius:26px 26px 0 0;transform:translateY(105%);padding-bottom:calc(20px + env(safe-area-inset-bottom))}#pld.open{transform:none}}
+#art{cursor:pointer}#art:hover{text-decoration:underline}
+#kb{background:#171226;color:#f3eefc;border:0;border-radius:22px;padding:22px;width:min(440px,92vw)}#kb::backdrop{background:#000b;backdrop-filter:blur(6px)}
+#kb table{width:100%;border-collapse:collapse;margin:12px 0}#kb td{padding:7px 4px;border-bottom:1px solid #ffffff14}#kb kbd{background:#ffffff1f;border-radius:6px;padding:2px 8px;font:inherit}
+/* ===== v2: nav, decluttered controls, play/pause, lyric card ===== */
+[hidden]{display:none!important}
+#app>header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px;padding:12px max(16px,2.4vw);position:relative;z-index:30;animation:navin .6s var(--e,cubic-bezier(.2,.9,.2,1)) both}
+@keyframes navin{from{opacity:0;transform:translateY(-14px)}}
+.brand{display:flex;align-items:center;gap:10px;justify-self:start}.brand img{width:32px;height:32px;border-radius:10px;transition:transform .4s cubic-bezier(.2,.9,.2,1)}.brand:hover img{transform:rotate(-8deg) scale(1.06)}.brand b{margin:0;font-weight:800;font-size:20px;letter-spacing:-.03em}
+.pillnav{position:relative;display:flex;gap:2px;padding:4px;border-radius:99px;background:rgba(255,255,255,.07);border:1px solid var(--bd,#ffffff1c);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.pillnav button{position:relative;z-index:1;display:flex;align-items:center;gap:7px;padding:8px 16px;border-radius:99px;font-size:14px;color:var(--mut);transition:color .2s,transform .16s cubic-bezier(.2,.9,.2,1)}
+.pillnav button:hover,.pillnav button[aria-pressed=true]{color:var(--fg)}.pillnav button:active{transform:scale(.97)}
+.pillnav .ind{position:absolute;top:4px;bottom:4px;left:0;width:0;border-radius:99px;background:rgba(255,255,255,.13);opacity:0;pointer-events:none;transition:transform .28s cubic-bezier(.2,.9,.2,1),width .28s cubic-bezier(.2,.9,.2,1),opacity .2s}
+.navr{position:relative;justify-self:end}
+#ub{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#14101f;background:linear-gradient(135deg,var(--a),var(--a2));box-shadow:0 6px 22px -8px var(--a);transition:transform .2s cubic-bezier(.2,.9,.2,1)}#ub:hover{transform:scale(1.06)}#ub:active{transform:scale(.96)}
+#um{position:absolute;right:0;top:calc(100% + 8px);min-width:210px;padding:6px;border-radius:16px;background:rgba(26,20,42,.96);border:1px solid var(--bd,#ffffff1c);box-shadow:0 24px 60px -12px #000;backdrop-filter:blur(18px);transform-origin:top right;animation:menu .18s cubic-bezier(.2,.9,.2,1);z-index:40}
+@keyframes menu{from{opacity:0;transform:scale(.95)}}
+#um button{display:flex;width:100%;align-items:center;gap:10px;text-align:left;padding:10px 12px;border-radius:10px;font-size:14px;background:none;transition:background .15s}#um button:hover,#um button:focus-visible{background:rgba(255,255,255,.09);outline:0}#um hr{border:0;border-top:1px solid #ffffff14;margin:4px 0}
+.row.acts{position:relative;gap:8px}.row.acts .chip{width:44px;height:44px;padding:0;display:grid;place-items:center;font-size:18px;transition:transform .16s cubic-bezier(.2,.9,.2,1),background .2s}.row.acts .chip:active{transform:scale(.94)}.row.acts #addpl,.row.acts #shr{width:auto;padding:0 16px;font-size:14px}
+#more{position:absolute;bottom:calc(100% + 10px);left:50%;width:min(320px,86vw);display:none;flex-wrap:wrap;gap:8px;justify-content:center;padding:12px;border-radius:18px;background:rgba(26,20,42,.96);border:1px solid #ffffff1c;box-shadow:0 24px 60px -12px #000;backdrop-filter:blur(18px);transform:translateX(-50%);transform-origin:bottom center;z-index:20}
+#more.open{display:flex;animation:more .2s cubic-bezier(.2,.9,.2,1)}@keyframes more{from{opacity:0;transform:translateX(-50%) scale(.95)}}
+.lhead{justify-content:space-between}.lhead #lsrc{font-weight:600;color:var(--fg)}.lact{display:flex;gap:8px}.lact #lc{background:linear-gradient(135deg,var(--a),var(--a2));color:#14101f;font-weight:600;transition:transform .16s cubic-bezier(.2,.9,.2,1)}.lact #lc:active{transform:scale(.97)}
+#ltg{transition:transform .3s cubic-bezier(.2,.9,.2,1)}#ltg[aria-expanded=true]{transform:rotate(90deg);background:rgba(255,255,255,.16)}
+.ltools{display:grid;grid-template-rows:0fr;opacity:0;flex:1 1 100%;transition:grid-template-rows .3s cubic-bezier(.2,.9,.2,1),opacity .2s}.ltools.open{grid-template-rows:1fr;opacity:1;margin-top:4px}
+.ltools>div{overflow:hidden;display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:0}
+/* play / pause */
+#pp{position:relative;display:grid;place-items:center;color:#14101f;transition:transform .16s cubic-bezier(.2,.9,.2,1),filter .2s}#pp:active{transform:scale(.93)}
+#pp svg{width:26px;height:26px;fill:currentColor;overflow:visible}#pp .ply,#pp .pau{transform-box:fill-box;transform-origin:center;transition:opacity .2s,transform .32s cubic-bezier(.2,.9,.2,1)}
+#pp .pau{opacity:0;transform:scale(.5)}#pp.on .ply{opacity:0;transform:scale(.5) rotate(-35deg)}#pp.on .pau{opacity:1;transform:none}
+#pp .spin{position:absolute;inset:-5px;border-radius:50%;border:2px solid transparent;border-top-color:var(--a);opacity:0;transition:opacity .2s;animation:spn .9s linear infinite;pointer-events:none}body.buf #pp .spin{opacity:1}@keyframes spn{to{transform:rotate(360deg)}}
+.btns button svg{width:22px;height:22px;fill:currentColor}.btns #shuf,.btns #rep{color:var(--mut)}.btns #shuf.act,.btns #rep.act{color:var(--a)}
+.bar #stp{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:var(--mut);transition:background .2s,color .2s,transform .16s cubic-bezier(.2,.9,.2,1)}.bar #stp svg{width:16px;height:16px;fill:currentColor}.bar #stp:hover{background:var(--glass);color:var(--fg)}.bar #stp:active{transform:scale(.9)}
+/* lyric card dialog */
+#lcd{background:#171226;color:#f3eefc;border:0;border-radius:26px;padding:22px;width:min(860px,95vw);max-height:94dvh;overflow:auto}#lcd::backdrop{background:#000b;backdrop-filter:blur(8px)}#lcd[open]{animation:dlg .28s cubic-bezier(.2,.9,.2,1)}@keyframes dlg{from{opacity:0;transform:translateY(14px) scale(.97)}}
+.lcw{display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:start}.lcp{display:grid;place-items:center}#lcv{height:min(68dvh,560px);width:auto;max-width:100%;border-radius:18px;box-shadow:0 30px 70px -20px hsl(var(--h) 80% 50%/.6);transition:box-shadow .4s}
+.lcc{display:grid;gap:10px;min-width:0}.lcc>b{font-size:22px;letter-spacing:-.02em}.lcc small{color:var(--mut)}.lcs{display:flex;gap:6px;flex-wrap:wrap}.lcs button,.lcb button{padding:8px 14px;border-radius:99px;background:var(--glass);font-size:14px;transition:background .2s,transform .16s cubic-bezier(.2,.9,.2,1)}.lcs button:active,.lcb button:active{transform:scale(.97)}.lcs button[aria-pressed=true]{background:#fff;color:#14101f;font-weight:600}
+#lcl{display:grid;gap:4px;max-height:150px;overflow:auto}#lcl button{text-align:left;padding:7px 12px;border-radius:10px;background:var(--glass);font-size:14px;opacity:.65;transition:opacity .2s,background .2s}#lcl button[aria-pressed=true]{opacity:1;background:rgba(255,255,255,.16);box-shadow:inset 3px 0 var(--a)}
+#lcin{background:var(--glass);border:0;border-radius:12px;padding:9px 12px;color:inherit}.lcb{display:flex;flex-wrap:wrap;gap:8px}.lcb .pri{background:linear-gradient(135deg,var(--a),var(--a2));color:#14101f;font-weight:600}
+@media(max-width:820px){#app>header{grid-template-columns:auto 1fr auto;gap:8px;padding:10px 12px}.brand b{display:none}.pillnav{justify-self:center}.pillnav button{padding:9px 13px}.pillnav button span+span{display:none}.lcw{grid-template-columns:1fr}#lcv{height:min(46dvh,420px)}}
+@media(prefers-reduced-motion:reduce){#app>header,#um,#more.open,#lcd[open]{animation:none}}
+
+/* ---- fixes: overlaps, action bar, more menu ---- */
+#scrim{z-index:60}#drawer,#sdr,#pld{z-index:70}#toast{z-index:90}
+.brand,.brand:hover,.brand b{color:var(--fg);text-decoration:none}
+.ab button svg{width:15px;height:15px;fill:currentColor}
+.row.acts{display:flex;width:fit-content;max-width:100%;margin-inline:auto;gap:2px;padding:5px;border-radius:99px;background:rgba(255,255,255,.07);border:1px solid var(--bd,#ffffff1c);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);flex-wrap:nowrap}
+.row.acts>.chip{width:auto;height:42px;padding:0 16px;border-radius:99px;background:transparent;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:600;white-space:nowrap;color:var(--fg)}
+.row.acts>.chip:hover{background:rgba(255,255,255,.11)}
+.row.acts>.chip svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s cubic-bezier(.2,.9,.2,1)}
+.row.acts>.chip:hover svg{transform:scale(1.12)}
+.row.acts>#like.liked{color:var(--a)}.row.acts>#like.liked svg{fill:currentColor}
+.row.acts>#mre{width:42px;padding:0}.row.acts>#mre svg{fill:currentColor;stroke:none}.row.acts>#mre[aria-expanded=true]{background:rgba(255,255,255,.16)}
+#more{bottom:calc(100% + 12px);width:min(340px,92vw);grid-template-columns:1fr 1fr;gap:6px;padding:8px;border-radius:20px;flex-wrap:nowrap}
+#more.open{display:grid}
+#more .chip{width:auto;height:auto;min-height:46px;padding:8px 14px;border-radius:14px;display:flex;align-items:center;justify-content:flex-start;gap:8px;text-align:left;font-size:14px;line-height:1.25;white-space:normal;background:rgba(255,255,255,.06)}
+#more .chip:hover{background:rgba(255,255,255,.13)}
+@media(max-width:420px){.row.acts>.chip:not(#mre) span{display:none}.row.acts>.chip{padding:0 14px}}
+@media(max-width:820px){#more{position:fixed;left:12px;right:12px;bottom:calc(92px + env(safe-area-inset-bottom));width:auto;transform:none;z-index:50}#more.open{animation:more2 .2s cubic-bezier(.2,.9,.2,1)}@keyframes more2{from{opacity:0;transform:translateY(10px)}}}
+
+/* v3: about dialog, links, video copy */
+#yt{width:100%;height:100%}#yt iframe{pointer-events:none}
+#abt{background:#171226;color:#f3eefc;border:0;border-radius:22px;padding:22px;width:min(460px,92vw)}#abt::backdrop{background:#000b;backdrop-filter:blur(6px)}#abt[open]{animation:dlg .28s cubic-bezier(.2,.9,.2,1)}
+#abt>b{font-size:22px;letter-spacing:-.02em}#abt p{margin:8px 0;line-height:1.5}
+.lks{display:grid;gap:6px;margin:14px 0}
+.lk{display:grid;grid-template-columns:42px 1fr;gap:12px;align-items:center;padding:10px;border-radius:14px;color:inherit;text-decoration:none;background:rgba(255,255,255,.05);transition:background .2s}
+.lk:hover,.lk:focus-visible{background:rgba(255,255,255,.12)}
+.lk>span{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:hsl(var(--h) 60% 30% / .7);font-size:19px}
+.lk b,.lk small{display:block}.lk small{color:var(--mut)}
+.credit.links a{text-decoration:none;color:var(--fg)}.credit.links a:hover{text-decoration:underline}
+#kb .tg td:first-child{white-space:nowrap}
+</style><style>html,body{width:800px;height:600px}</style>
+</head>
+<body data-tab="player">
+<div id="bg"><div id="bgart"></div><i></i><i></i><i></i><canvas id="fx"></canvas></div>
+
+<section id="login">
+ <div>
+  <h1>sonivo</h1><div class="slg">Music should be free</div>
+  <p>Spotify, YouTube and SoundCloud in one player, with lyrics that follow along.</p>
+  <div id="gbtn"></div>
+  <div class="credit agree">By continuing you agree to the <a href="https://sonivos.netlify.app/terms.html" target="_blank" rel="noopener">Terms</a> and <a href="https://sonivos.netlify.app/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</div>
+  <div id="setup" hidden>
+   Google sign-in isn't set up yet. Add your Google client ID to <code>CLIENT_ID</code> at the top of the script in index.html.
+   <br><button id="skip">Continue in setup mode</button>
+  </div>
+  <div class="credit">Made with <span aria-label="love">❤️</span> by <a href="https://g.dev/knowhow" target="_blank" rel="noopener">Sandesh Upreti</a> in Nepal</div>
+ </div>
+</section>
+
+<div id="app" hidden>
+ <header>
+  <a class="brand" href="https://sonivos.netlify.app/" target="_blank" rel="noopener" aria-label="sonivo website"><img src="icons/icon-192.png" alt=""><b>sonivo</b></a>
+  <nav class="pillnav" id="pn" aria-label="Main"><i class="ind"></i><button id="srbtn" aria-pressed="false"><span>🔍</span><span>Search</span></button><button id="plbtn" aria-pressed="false"><span>🎵</span><span>Playlists</span></button><button id="qbtn" aria-pressed="false"><span>☰</span><span>Queue</span></button></nav>
+  <div class="navr"><button id="ub" aria-label="Account menu" aria-haspopup="menu" aria-expanded="false">🎧</button>
+   <div id="um" role="menu" hidden><button id="ltb">👥 Listen together</button><button id="mini" hidden>🪟 Mini player</button><button id="inst" hidden>⬇ Install app</button><button id="fsb">⛶ Full screen</button><button id="abtb">ℹ About &amp; links</button><hr><button id="out"><span id="uname"></span></button></div></div>
+ </header>
+ <main>
+  <div class="left">
+   <canvas id="viz"></canvas>
+   <div class="media" id="media">
+    <div class="vinyl" id="vinyl"></div>
+    <div class="pl" id="w-yt"><div id="yt"></div></div>
+    <div class="pl" id="w-sc"></div>
+    <button id="vclose" aria-label="Close video">✕</button><div id="vcap"></div>
+   </div>
+   <div class="eq" id="eq"></div>
+   <div class="meta"><div id="ttl">Nothing playing</div><div id="art">Open the queue and paste a link</div><div class="peek" id="peek"></div></div>
+   <div class="row acts"><button class="chip" id="like" aria-label="Like" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.2l7.8-7.7 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg><span>Like</span></button><button class="chip" id="addpl" aria-label="Add to playlist"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Playlist</span></button><button class="chip" id="shr" aria-label="Share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v14"/></svg><span>Share</span></button><button class="chip" id="mbtn" hidden aria-label="Show video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg><span>Video</span></button><button class="chip" id="mre" aria-label="More options" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
+    <div id="more"><button class="chip" id="sbtn" aria-label="Change visual style"></button><button class="chip" id="fxb"></button><button class="chip" id="sync">🎧 Sync audio</button><button class="chip" id="party">🎉 Party</button><button class="chip" id="spd" hidden>1×</button><button class="chip" id="tlb">🎚 Tools</button></div></div>
+   <div id="w-sp"><div id="sp-el"></div></div>
+  </div>
+  <div class="right">
+   <div class="lhead"><span id="lsrc">Lyrics</span><div class="lact"><button class="chip" id="lc">✦ Lyric card</button><button class="chip" id="ltg" aria-label="Lyrics tools" aria-expanded="false">⚙</button></div>
+    <div class="ltools" id="ltools"><div><button class="chip" id="om" title="Show lyrics earlier">−0.5</button><button class="chip" id="om1">−0.1</button><span id="ov">0.0s</span><button class="chip" id="op1">+0.1</button><button class="chip" id="op" title="Show lyrics later">+0.5</button><button class="chip" id="nv">Another version</button><button class="chip" id="fm" aria-label="Smaller text">A−</button><button class="chip" id="fp" aria-label="Bigger text">A+</button><button class="chip" id="rl">Report lyrics</button>
+    <form id="lf"><input id="lq" placeholder="Search, or paste a Genius link"><button class="chip">Search</button></form></div></div>
+   </div>
+   <div id="lyr"><div class="empty">Lyrics appear here once a song starts.</div></div>
+  </div>
+ </main>
+ <footer>
+  <div class="bar"><span id="tc">0:00</span><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Seek"><span id="td">0:00</span><button id="stp" aria-label="Stop"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2.5"/></svg></button></div>
+  <div class="btns"><button id="shuf" aria-label="Shuffle" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M10.59 9.17 5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></svg></button><button id="prev" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M6 5h2.5v14H6zM20 5.9v12.2a.9.9 0 0 1-1.4.8L9.8 12.8a.9.9 0 0 1 0-1.6l8.8-6.1a.9.9 0 0 1 1.4.8z"/></svg></button><button id="pp" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ply" d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/><g class="pau"><rect x="6.5" y="5" width="4" height="14" rx="1.3"/><rect x="13.5" y="5" width="4" height="14" rx="1.3"/></g></svg><i class="spin"></i></button><button id="next" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M15.5 5H18v14h-2.5zM4 5.9v12.2a.9.9 0 0 0 1.4.8l8.8-6.1a.9.9 0 0 0 0-1.6L5.4 5.1A.9.9 0 0 0 4 5.9z"/></svg></button><button id="rep" aria-label="Repeat" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></svg></button></div>
+ </footer>
+ <nav id="tabs" aria-label="Sections"><i></i><button>Player</button><button>Lyrics</button><button>Queue</button></nav>
+</div>
+
+<div id="scrim"></div>
+<aside id="drawer" aria-label="Queue">
+ <div class="dh"><span>Queue</span><button id="qx" aria-label="Close queue">✕</button></div>
+ <form id="af"><input id="url" placeholder="Search songs, or paste a link or playlist" autocomplete="off"><button class="go">Add</button></form>
+ <div class="tools"><button class="chip" id="slp">Sleep: off</button><button class="chip" id="lkd">Play liked</button><button class="chip" id="clr">Clear queue</button><button class="chip" id="rdo">Radio: off</button></div>
+ <div id="res"></div>
+ <div class="hint">Search and YouTube playlists need the YouTube key (see setup notes). Spotify plays full tracks if you're logged in to Spotify in this browser; otherwise you get 30-second previews.</div>
+ <div id="q"></div>
+ <div class="credit">Made with <span aria-label="love">❤️</span> by <a href="https://g.dev/knowhow" target="_blank" rel="noopener">Sandesh Upreti</a> in Nepal</div>
+<div class="credit links"><a href="https://sonivos.netlify.app/" target="_blank" rel="noopener">Website</a> · <a href="https://github.com/KnowhowOrg" target="_blank" rel="noopener">GitHub</a> · <a href="https://g.dev/knowhow" target="_blank" rel="noopener">g.dev</a> · <a href="https://kn0whow.netlify.app/" target="_blank" rel="noopener">Portfolio</a></div>
+<div class="credit"><a href="https://sonivos.netlify.app/profile.html" target="_blank" rel="noopener">Profile</a> · <a href="https://sonivos.netlify.app/playlists.html" target="_blank" rel="noopener">Playlists</a> · <a href="https://sonivos.netlify.app/library.html" target="_blank" rel="noopener">Offline library</a> · <a href="https://sonivos.netlify.app/terms.html" target="_blank" rel="noopener">Terms</a> · <a href="https://sonivos.netlify.app/privacy.html" target="_blank" rel="noopener">Privacy</a></div>
+</aside>
+<aside id="sdr" aria-label="Search YouTube">
+ <div class="dh"><span>Search</span><button id="sx" aria-label="Close search">✕</button></div>
+ <form id="sf"><input id="sq" type="search" placeholder="Search songs, artists, albums" autocomplete="off" enterkeyhint="search" aria-label="Search YouTube"><button class="go">Search</button></form>
+ <div id="sres"></div>
+ <div class="hint">Results come from YouTube. Paste a YouTube, Spotify or SoundCloud link here to add it directly. Shortcut: press / to search.</div>
+</aside>
+<aside id="pld" aria-label="Playlists"><div class="dh"><span id="pht">Playlists</span><button id="px" aria-label="Close playlists">✕</button></div><div id="pbody"></div></aside>
+<dialog id="kb"><b>⌨️ Keyboard shortcuts</b><table><tr><td><kbd>Space</kbd></td><td>Play / pause</td></tr><tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>Seek 5 seconds</td></tr><tr><td><kbd>Shift</kbd> + <kbd>←</kbd> <kbd>→</kbd></td><td>Previous / next song</td></tr><tr><td><kbd>V</kbd></td><td>Change visual style</td></tr><tr><td><kbd>Ctrl</kbd> + <kbd>K</kbd></td><td>Search. Type <kbd>&gt;</kbd> for commands</td></tr><tr><td><kbd>Esc</kbd></td><td>Close panels and video</td></tr><tr><td><kbd>?</kbd></td><td>This list</td></tr><tr class="tg"><td><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd></td><td>Play / pause from any tab</td></tr><tr class="tg"><td><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd> / <kbd>B</kbd></td><td>Next / previous from any tab</td></tr></table><button class="chip" id="kbx">Close</button></dialog>
+<dialog id="pdlg"><b>Add to playlist</b><div id="pdl"></div><button class="chip" id="pdx">Cancel</button></dialog>
+<dialog id="pty"><b>🎉 Party mode</b><p>Turns the screen into a club light show that changes colour on every beat. For the full effect, <b>turn your screen brightness up to maximum</b> and dim the room.</p><p class="hint">Warning: pulsing coloured lights. Please don't use it if flashing lights can bother you.</p><div class="tools"><button class="chip" id="pgo">Start the party</button><button class="chip" id="pno">Cancel</button></div></dialog>
+<dialog id="lt"><b>👥 Listen together</b><p>Everyone in the room hears the same song at the same moment. The host controls the music, and guests can send songs to the host's queue with the ＋ button in search.</p>
+<div id="lt-start"><button class="chip" id="lt-host">Start a room</button><div class="ltf"><input id="lt-code" placeholder="Room code" maxlength="8" aria-label="Room code" autocapitalize="characters" autocomplete="off"><button class="go" id="lt-join">Join</button></div></div>
+<div id="lt-live" hidden><p>Room <b id="lt-c"></b> · <span id="lt-n"></span></p><div class="tools"><button class="chip" id="lt-copy">Copy invite link</button><button class="chip" id="lt-leave">Leave room</button></div></div>
+<p class="hint">Anyone with the code can join. Only the song, its position and a random temporary ID are shared, and nothing is stored.</p><button class="chip" id="ltx">Close</button></dialog>
+<dialog id="lcd" aria-label="Lyric card"><div class="lcw"><div class="lcp"><canvas id="lcv"></canvas></div><div class="lcc"><b>Lyric card</b><div class="lcs" id="lcs-style"></div><div class="lcs" id="lcs-size"></div><small>Tap up to 4 lines</small><div id="lcl"></div><input id="lcin" placeholder="Or type your own line" maxlength="140">
+ <div class="lcb"><button class="pri" id="lcsh">Share…</button><button id="lcig">Instagram</button><button id="lctt">TikTok</button><button id="lcsv">Save image</button><button id="lccp">Copy caption</button></div><small id="lcn"></small><button class="chip" id="lcx" style="justify-self:start">Close</button></div></div></dialog>
+<dialog id="tl"><b>🎚 Player tools</b>
+<div class="tls"><label class="tlr">🔊 Volume <input type="range" id="tl-vol" min="0" max="100" aria-label="Volume"><span id="tl-vv"></span></label><p class="hint" id="tl-vn"></p></div>
+<div class="tls"><b>🎛 Bass</b><p class="hint">YouTube, Spotify and SoundCloud play inside their own frames, so no website can change their bass. Bass control works in the <a href="https://sonivos.netlify.app/library.html" target="_blank" rel="noopener">Offline Library</a>, for your own music files.</p></div>
+<div class="tls"><b>🔁 Loop a section (A–B)</b><div class="tools"><button class="chip" id="ab-a">Set A</button><button class="chip" id="ab-b">Set B</button><button class="chip" id="ab-x">Clear</button></div><p class="hint" id="ab-s"></p></div>
+<div class="tls"><b>😴 Sleep timer</b><div class="tools"><button class="chip" data-sl="15">15 min</button><button class="chip" data-sl="30">30 min</button><button class="chip" data-sl="45">45 min</button><button class="chip" data-sl="60">60 min</button><button class="chip" data-sl="song">End of this song</button><button class="chip" data-sl="0">Off</button></div><p class="hint" id="sl-s">The volume fades over the last 30 seconds (not on Spotify, which has no volume control).</p></div>
+<div class="tls"><b>➕ Follow artists</b><div class="tools"><button class="chip" id="fo-b">Follow this artist</button></div><div class="tools" id="fo-l"></div><p class="hint">New songs from artists you follow appear on Home.</p></div>
+<div class="tls"><b>📱 Remote control</b><div class="tools"><button class="chip" id="rc-b">Start remote</button></div><p class="hint" id="rc-s">Control this player from your phone.</p></div>
+<div class="tls"><b>🎧 Background playback</b><div class="tools"><button class="chip" id="bgp"></button><button class="chip" id="ntf"></button><button class="chip" id="kbs">Change shortcuts</button></div><p class="hint">With the popup closed, the queue, shuffle, repeat, radio and sleep timer keep going. Control it from any tab with Alt+Shift+P (play or pause), Alt+Shift+N (next) and Alt+Shift+B (previous), or right-click a YouTube or SoundCloud link and choose “Play with sonivo”.</p></div>
+<button class="chip" id="tlx">Close</button></dialog>
+<dialog id="abt" aria-label="About sonivo"><b>About sonivo</b><p class="hint" id="abt-v"></p><p>Music should be free. Made with ❤️ by Sandesh Upreti (Knowhow) in Nepal.</p>
+<div class="lks"><a class="lk" href="https://sonivos.netlify.app/" target="_blank" rel="noopener"><span>🌐</span><div><b>sonivo on the web</b><small>sonivos.netlify.app</small></div></a><a class="lk" href="https://github.com/KnowhowOrg" target="_blank" rel="noopener"><span>💻</span><div><b>GitHub</b><small>github.com/KnowhowOrg</small></div></a><a class="lk" href="https://g.dev/knowhow" target="_blank" rel="noopener"><span>🪪</span><div><b>Google Developer profile</b><small>g.dev/knowhow</small></div></a><a class="lk" href="https://kn0whow.netlify.app/" target="_blank" rel="noopener"><span>🎨</span><div><b>Portfolio</b><small>kn0whow.netlify.app</small></div></a></div><div class="tools"><a class="chip" href="https://github.com/KnowhowOrg/Sonivo" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">⭐ Star sonivo on GitHub</a><button class="chip" id="abx">Close</button></div></dialog>
+<div id="toast"></div>
+
+<script src="bridge.js"></script>
+<script src="music.js"></script>
+</body></html>
